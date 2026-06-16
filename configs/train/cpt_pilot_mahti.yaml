@@ -1,4 +1,4 @@
-# Mahti gpumedium pilot CPT — ~2h smoke on 4× A100 40GB (single-process Trainer).
+# Mahti gpumedium pilot CPT — ~1h on 4× A100 40GB (torchrun DDP, gradient checkpointing).
 backend: huggingface
 run_type: cpt
 version: pilot-mahti
@@ -11,16 +11,18 @@ output_dir: /scratch/project_2003009/debdebas/train_model/banglaai/checkpoints/b
 hyperparameters:
   learning_rate: 1.0e-5
   warmup_ratio: 0.02
-  max_steps: 1000
-  batch_size_per_gpu: 1
-  gradient_accumulation_steps: 8
+  max_steps: 500
+  batch_size_per_gpu: 2
+  gradient_accumulation_steps: 4
   max_seq_length: 2048
+  gradient_checkpointing: true
+  dataloader_num_workers: 8
   seed: 42
 
 parallelism:
-  tensor_parallel: 2
+  tensor_parallel: 1
   pipeline_parallel: 1
-  data_parallel: 2
+  data_parallel: 4
 
 checkpoint:
   every_n_steps: 500

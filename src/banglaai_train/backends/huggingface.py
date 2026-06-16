@@ -358,23 +358,32 @@ def _run_cpt(*, config: dict[str, Any], output_dir: Path, seed: int | None) -> d
     model.config.use_cache = False
     if tokenizer.pad_token_id is not None:
         model.config.pad_token_id = tokenizer.pad_token_id
+    if hyper.get("gradient_checkpointing", False):
+        model.gradient_checkpointing_enable()
 
-    args = TrainingArguments(
-        output_dir=str(output_dir),
-        learning_rate=float(hyper.get("learning_rate", 1e-5)),
-        max_steps=int(hyper.get("max_steps", 50000)),
-        per_device_train_batch_size=int(hyper.get("batch_size_per_gpu", 4)),
-        gradient_accumulation_steps=int(hyper.get("gradient_accumulation_steps", 8)),
-        warmup_ratio=float(hyper.get("warmup_ratio", 0.02)),
-        seed=run_seed,
-        bf16=True,
-        logging_steps=50,
-        save_steps=save_steps,
-        save_total_limit=int(config.get("checkpoint", {}).get("keep_last_n", 3)),
-        report_to=[],
-        dataloader_pin_memory=True,
-        remove_unused_columns=False,
-    )
+    training_args_kwargs: dict[str, Any] = {
+        "output_dir": str(output_dir),
+        "learning_rate": float(hyper.get("learning_rate", 1e-5)),
+        "max_steps": int(hyper.get("max_steps", 50000)),
+        "per_device_train_batch_size": int(hyper.get("batch_size_per_gpu", 4)),
+        "gradient_accumulation_steps": int(hyper.get("gradient_accumulation_steps", 8)),
+        "warmup_ratio": float(hyper.get("warmup_ratio", 0.02)),
+        "seed": run_seed,
+        "bf16": True,
+        "logging_steps": 50,
+        "save_steps": save_steps,
+        "save_total_limit": int(config.get("checkpoint", {}).get("keep_last_n", 3)),
+        "report_to": [],
+        "dataloader_pin_memory": True,
+        "remove_unused_columns": False,
+    }
+    dataloader_workers = hyper.get("dataloader_num_workers")
+    if dataloader_workers is not None:
+        training_args_kwargs["dataloader_num_workers"] = int(dataloader_workers)
+    if hyper.get("gradient_checkpointing", False):
+        training_args_kwargs["gradient_checkpointing"] = True
+
+    args = TrainingArguments(**training_args_kwargs)
 
     collator = DataCollatorForLanguageModeling(tokenizer=tokenizer, mlm=False)
     trainer_kwargs: dict[str, Any] = {

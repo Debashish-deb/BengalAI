@@ -16,7 +16,14 @@ export HF_HOME="${SCRATCH_ROOT}/.cache/huggingface"
 export TRANSFORMERS_CACHE="${HF_HOME}"
 export TORCH_HOME="${SCRATCH_ROOT}/.cache/torch"
 export WANDB_DIR="${SCRATCH_ROOT}/logs/wandb"
-export PYTHONPATH="${CODE_DIR}/src:${PYTHONPATH:-}"
+# Compute nodes mount /users read-only; redirect HOME and DS/Triton caches to scratch.
+: "${MAHTI_CONTAINER_HOME:=${SCRATCH_ROOT}/.home}"
+export XDG_CACHE_HOME="${SCRATCH_ROOT}/.cache"
+export TRITON_CACHE_DIR="${SCRATCH_ROOT}/.cache/triton"
+export DEEPSPEED_CACHE="${SCRATCH_ROOT}/.cache/deepspeed"
+mkdir -p "${MAHTI_CONTAINER_HOME}" "${XDG_CACHE_HOME}" "${TRITON_CACHE_DIR}" "${DEEPSPEED_CACHE}" 2>/dev/null || true
+# Do not export PYTHONPATH here — Apptainer ignores --env PYTHONPATH when the host
+# already sets it, which breaks the .pydeps overlay (transformers 4.51+ for Qwen3).
 
 SCRATCH_BIND="/scratch/project_2003009:/scratch/project_2003009"
 export SINGULARITY_BIND="${SCRATCH_BIND}"
@@ -87,17 +94,48 @@ ensure_python_deps() {
     touch "${DEPS_STAMP}"
 }
 
+verify_qwen3_transformers() {
+    local runtime image pythonpath
+    runtime="$(container_cmd)"
+    image="$(resolve_sif)" || return 1
+    ensure_python_deps
+    pythonpath="${PIP_TARGET}:${CODE_DIR}/src"
+    unset PYTHONPATH
+    unset HOME
+    "${runtime}" exec --nv \
+        -B "${SCRATCH_BIND}" \
+        --env PYTHONPATH="${pythonpath}" \
+        --env HOME="${MAHTI_CONTAINER_HOME}" \
+        --env XDG_CACHE_HOME="${XDG_CACHE_HOME}" \
+        --env TRITON_CACHE_DIR="${TRITON_CACHE_DIR}" \
+        --env DEEPSPEED_CACHE="${DEEPSPEED_CACHE}" \
+        "${image}" \
+        python -c "
+import transformers
+from transformers.models.auto.configuration_auto import CONFIG_MAPPING
+ver = transformers.__version__
+path = transformers.__file__
+assert ver >= '4.51', f'transformers {ver} at {path} — need >=4.51 for Qwen3'
+assert 'qwen3' in CONFIG_MAPPING, f'qwen3 missing from CONFIG_MAPPING (transformers {ver} at {path})'
+print(f'[mahti] Qwen3-ready transformers {ver} ({path})')
+"
+}
+
 using_csc_pytorch_sif() {
     local image="$1"
     [[ "${image}" == "${MAHTI_PYTORCH_SIF}" ]]
 }
 
 banglaai_exec() {
-    local runtime image pythonpath
+    local runtime image pythonpath saved_pythonpath saved_home
     runtime="$(container_cmd)"
     image="$(resolve_sif)" || return 1
     ensure_python_deps
     pythonpath="${PIP_TARGET}:${CODE_DIR}/src"
+    saved_pythonpath="${PYTHONPATH:-}"
+    saved_home="${HOME:-}"
+    unset PYTHONPATH
+    unset HOME
     "${runtime}" exec --nv \
         -B "${SCRATCH_BIND}" \
         --env BANGLAAI_ROOT="${CODE_DIR}" \
@@ -108,8 +146,18 @@ banglaai_exec() {
         --env TRANSFORMERS_CACHE="${TRANSFORMERS_CACHE}" \
         --env TORCH_HOME="${TORCH_HOME}" \
         --env WANDB_DIR="${WANDB_DIR}" \
+        --env HOME="${MAHTI_CONTAINER_HOME}" \
+        --env XDG_CACHE_HOME="${XDG_CACHE_HOME}" \
+        --env TRITON_CACHE_DIR="${TRITON_CACHE_DIR}" \
+        --env DEEPSPEED_CACHE="${DEEPSPEED_CACHE}" \
         --env HF_TOKEN="${HF_TOKEN:-}" \
         --env HUGGING_FACE_HUB_TOKEN="${HUGGING_FACE_HUB_TOKEN:-}" \
         --env BANGLAAI_ALLOW_TRAIN="${BANGLAAI_ALLOW_TRAIN:-0}" \
         "${image}" "$@"
+    if [[ -n "${saved_pythonpath}" ]]; then
+        export PYTHONPATH="${saved_pythonpath}"
+    fi
+    if [[ -n "${saved_home}" ]]; then
+        export HOME="${saved_home}"
+    fi
 }

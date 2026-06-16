@@ -1,5 +1,7 @@
 # BanglaAI Training Phase Runbook
 
+> **Full project status, Mahti runbook detail, and roadmap:** [`docs/PROJECT_STATUS_AND_ROADMAP.md`](PROJECT_STATUS_AND_ROADMAP.md)
+
 Step-by-step guide for the **training phase** (Pages 27–30). This document covers infrastructure validation and the sequence through staging deploy. **Do not run GPU training until compute is provisioned and configs are filled.**
 
 ## Prerequisites

@@ -69,8 +69,18 @@ echo "=== Mahti CPT start $(date -Is) ==="
 echo "Host: $(hostname)"
 echo "SIF: ${SIF}"
 echo "Config: ${CPT_CONFIG}"
+echo "Partition: ${SLURM_JOB_PARTITION:-gpumedium}"
 nvidia-smi || true
 
-banglaai_exec python train/train_cpt.py --config "${CPT_CONFIG}"
+verify_qwen3_transformers
+
+NGPU="${SLURM_GPUS_ON_NODE:-4}"
+echo "Launching CPT with ${NGPU} GPU(s) (torchrun DDP when NGPU>1)"
+if [[ "${NGPU}" -gt 1 ]]; then
+  banglaai_exec torchrun --standalone --nproc_per_node="${NGPU}" \
+    train/train_cpt.py --config "${CPT_CONFIG}"
+else
+  banglaai_exec python train/train_cpt.py --config "${CPT_CONFIG}"
+fi
 
 echo "=== Mahti CPT end $(date -Is) ==="

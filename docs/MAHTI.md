@@ -11,6 +11,17 @@ Runbook for training on [CSC Mahti](https://docs.csc.fi/computing/systems-mahti/
 | Code on scratch | `.../banglaai/code` |
 | GPU partition | `gpumedium` (4× A100 40GB per node; up to 6 nodes / 24 GPUs) |
 
+### Partition strategy (June 2026)
+
+| Partition | GPUs / node | Walltime | Use when |
+|-----------|-------------|----------|----------|
+| **gputest** | 4× A100 40GB | 15 min max | Fast smoke: Qwen3 load, deps overlay, torchrun DDP — `submit_cpt_fast.slurm` + `cpt_smoke_mahti.yaml` |
+| **gpumedium** | 4× A100 40GB | 12 h | Pilot / production CPT — `submit_cpt.slurm` + `cpt_pilot_mahti.yaml` or `cpt_qwen14b_mahti.yaml` |
+| **gpusmall** | 1–2× A100 (MIG slices on some nodes) | 12 h | Fallback when gpumedium queue is long; single-GPU debug only (slower) |
+| **gpularge** | — | — | Not available on Mahti (Puhti/Roihu only) |
+
+Check live status: `sinfo -p gputest,gpusmall,gpumedium -o "%P %a %l %D %t %G"`.
+
 Mahti GPU partitions (`gpusmall`, `gpumedium`) were **up** as of June 2026. Mahti is scheduled for decommission in August 2026 — plan migration to Roihu/LUMI for long jobs.
 
 ---
@@ -134,6 +145,9 @@ cd /scratch/project_2003009/debdebas/train_model/banglaai/code
 export HF_TOKEN=hf_xxxxxxxx   # required for gated Qwen3-14B-Base
 # Pilot smoke (default):
 sbatch scripts/mahti/submit_cpt.slurm
+# Fast 15-min smoke (gputest, validates Qwen3 + DDP):
+# export HF_TOKEN=hf_xxxxxxxx
+# sbatch scripts/mahti/submit_cpt_fast.slurm
 # Or production CPT:
 # export BANGLAAI_CPT_CONFIG=configs/train/cpt_qwen14b_mahti.yaml
 # sbatch scripts/mahti/submit_cpt.slurm
@@ -190,7 +204,8 @@ banglaai_exec nvidia-smi
 | File | Purpose |
 |------|---------|
 | `configs/project.mahti.yaml` | Mahti compute + scratch paths |
-| `configs/train/cpt_pilot_mahti.yaml` | Pilot CPT smoke (1000 steps) |
+| `configs/train/cpt_smoke_mahti.yaml` | gputest smoke (100 steps, 15 min) |
+| `configs/train/cpt_pilot_mahti.yaml` | Pilot CPT smoke (500 steps, 4-GPU DDP) |
 | `configs/train/cpt_qwen14b_mahti.yaml` | Full CPT on scratch |
 | `configs/train/sft_banglaai_14b_mahti.yaml` | SFT on scratch (train not wired yet) |
 | `configs/train/dpo_banglaai_14b_mahti.yaml` | DPO on scratch (train not wired yet) |
@@ -216,7 +231,9 @@ Set `base_model_hash` after downloading the base checkpoint to scratch.
 | HF cache warning on **local** verify/exec | `%environment` sets `HF_HOME` to Mahti scratch. Override for local tests: `apptainer exec --env HF_HOME=/tmp/hf_cache banglaai.sif ...` (`verify_image.sh` does this automatically) |
 | OOM on 14B CPT | Lower `batch_size_per_gpu` or `max_seq_length` in Mahti YAML |
 | HF gated model | Export `HF_TOKEN` before `sbatch` |
-| Partition down | Check `sinfo -p gpumedium`; try `gpusmall` (1–2 GPUs) or Puhti/Roihu |
+| `KeyError: qwen3` / old transformers in container | Fixed: `mahti_env.sh` installs `transformers==4.51.3` to `.pydeps` and **unsets host PYTHONPATH** before exec (Apptainer was ignoring overlay). Run `verify_qwen3_transformers` or resubmit after rsync |
+| DeepSpeed `Read-only file system: /users` on compute | Fixed: `HOME`, `TRITON_CACHE_DIR`, `DEEPSPEED_CACHE` redirected to scratch in `mahti_env.sh` |
+| Partition down | Check `sinfo -p gpumedium`; try `gputest` smoke or `gpusmall` (1 GPU) |
 
 ---
 

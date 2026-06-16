@@ -177,8 +177,14 @@ def test_pilot_mahti_config_exists():
     pilot = ROOT / "configs" / "train" / "cpt_pilot_mahti.yaml"
     assert pilot.is_file()
     cfg = yaml.safe_load(pilot.read_text(encoding="utf-8"))
-    assert cfg["hyperparameters"]["max_steps"] == 1000
-    assert cfg["hyperparameters"]["batch_size_per_gpu"] == 1
+    assert cfg["hyperparameters"]["max_steps"] == 500
+    assert cfg["hyperparameters"]["batch_size_per_gpu"] == 2
+    assert cfg["hyperparameters"]["gradient_checkpointing"] is True
+
+    smoke = ROOT / "configs" / "train" / "cpt_smoke_mahti.yaml"
+    assert smoke.is_file()
+    smoke_cfg = yaml.safe_load(smoke.read_text(encoding="utf-8"))
+    assert smoke_cfg["hyperparameters"]["max_steps"] == 100
 
 
 def test_huggingface_parallelism_notes(tmp_path: Path):
