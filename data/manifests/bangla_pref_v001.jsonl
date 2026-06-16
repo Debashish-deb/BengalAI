@@ -1,0 +1,5 @@
+{"prompt": "বাংলাদেশের রাজধানী কোথায়?", "chosen": "বাংলাদেশের রাজধানী ঢাকা।", "rejected": "Bangladesh capital is Dhaka city in English only.", "register_label": "bn_conversational_bd", "notes": "SAMPLE/STAGING — replace before production DPO"}
+{"prompt": "আমাকে সহজ বাংলায় ব্যাখ্যা করো।", "chosen": "অবশ্যই, আমি সহজ বাংলায় ধাপে ধাপে ব্যাখ্যা করব।", "rejected": "I will explain in complicated formal Bengali only.", "register_label": "bn_conversational_bd", "notes": "SAMPLE/STAGING"}
+{"prompt": "এই সংবাদটি সংক্ষেপে লেখো: আজ ঢাকায় বৃষ্টি হতে পারে।", "chosen": "আজ ঢাকায় বৃষ্টির সম্ভাবনা রয়েছে।", "rejected": "আজ ঢাকায় বৃষ্টি হবে নিশ্চিত, সবাই ছাতা নিয়ে বের হোন!!!", "register_label": "bn_news_anchor", "notes": "SAMPLE/STAGING"}
+{"prompt": "Write a polite formal email opening in Bangla.", "chosen": "সম্মানিত মহোদয়, আশা করি আপনি সুস্থ আছেন।", "rejected": "হেই, কেমন আছ?", "register_label": "bn_formal", "notes": "SAMPLE/STAGING"}
+{"prompt": "What is ১২ + ৮?", "chosen": "১২ + ৮ = ২০।", "rejected": "১২ + ৮ = ১৯, মোটামুটি ঠিক।", "register_label": "bn_child_friendly", "notes": "SAMPLE/STAGING"}

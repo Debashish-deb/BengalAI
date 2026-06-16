@@ -1,0 +1,19 @@
+suite_id: bangla_core_v001
+version: v001
+description: General Bangla ability
+tasks_file: eval_suites/bangla_core_v001.jsonl
+output_dir: eval/reports
+inference:
+  endpoint: http://localhost:8080/v1
+  model: banglaai-chat-latest
+  temperature: 0.0
+  max_tokens: 700
+  timeout_seconds: 120
+scoring:
+  methods:
+    - exact_match
+    - llm_judge
+    - human_review_flag
+  regression_baseline: null
+thresholds:
+  min_pass_rate: 0.0

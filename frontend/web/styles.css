@@ -1,0 +1,105 @@
+:root {
+  --bg: #0f172a;
+  --panel: #1e293b;
+  --text: #e2e8f0;
+  --accent: #38bdf8;
+  --user: #0369a1;
+  --bot: #334155;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Noto Sans Bengali", "Segoe UI", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+.app {
+  max-width: 860px;
+  margin: 0 auto;
+  min-height: 100vh;
+  display: grid;
+  grid-template-rows: auto auto 1fr auto auto;
+  gap: 1rem;
+  padding: 1rem;
+}
+header h1 { margin: 0; color: var(--accent); }
+.subtitle { margin: 0.25rem 0 0; opacity: 0.8; }
+.mock-banner {
+  background: #78350f;
+  color: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.mock-banner.hidden { display: none; }
+.mock-banner #mock-hints {
+  display: block;
+  margin-top: 0.35rem;
+  font-size: 0.8rem;
+  opacity: 0.9;
+}
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.controls label {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.9rem;
+}
+.controls select {
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #475569;
+  border-radius: 8px;
+  padding: 0.5rem;
+}
+.chat {
+  background: var(--panel);
+  border-radius: 12px;
+  padding: 1rem;
+  overflow-y: auto;
+}
+.msg {
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.msg.user { background: var(--user); }
+.msg.assistant { background: var(--bot); }
+.composer {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.75rem;
+}
+textarea {
+  width: 100%;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid #475569;
+  border-radius: 10px;
+  padding: 0.75rem;
+  resize: vertical;
+}
+button {
+  background: var(--accent);
+  color: #082f49;
+  border: none;
+  border-radius: 10px;
+  padding: 0.75rem 1.25rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+footer {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  opacity: 0.9;
+}
+#status { font-size: 0.85rem; }

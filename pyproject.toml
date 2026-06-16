@@ -1,0 +1,45 @@
+[project]
+name = "banglaai"
+version = "0.2.0"
+description = "Bangla-first AI model family — data, training, evaluation, and serving"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "Apache-2.0" }
+authors = [{ name = "BanglaAI Team" }]
+dependencies = [
+    "pyyaml>=6.0",
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+    "pytest-cov>=5.0",
+]
+serve = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.32",
+]
+train = [
+    "torch>=2.2",
+    "transformers>=4.51",
+    "peft>=0.13",
+    "trl>=0.12",
+    "accelerate>=0.34",
+    "datasets>=3.0",
+]
+
+[project.scripts]
+banglaai-registry = "banglaai_registry.cli:main"
+banglaai-eval = "banglaai_eval.cli:main"
+
+[build-system]
+requires = ["setuptools>=69", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

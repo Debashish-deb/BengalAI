@@ -1,0 +1,2 @@
+{"task_id": "tutor_001", "category": "tutoring", "prompt": "প্রাথমিক শিক্ষার্থীর জন্য সালোকসংশ্লেষণ সহজে ব্যাখ্যা করো।", "expected": null, "scoring": "human_review_flag", "response_mode": "tutor"}
+{"task_id": "tutor_002", "category": "tutoring", "prompt": "ভগ্নাংশ কী তা ধাপে ধাপে বোঝাও।", "expected": null, "scoring": "human_review_flag", "response_mode": "tutor"}

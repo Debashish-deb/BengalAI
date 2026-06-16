@@ -1,0 +1,27 @@
+# Production / multi-node compute override for BanglaAI training.
+# Copy or point BANGLAAI_COMPUTE_PROFILE at this file to override configs/project.yaml.
+#
+# Usage:
+#   export BANGLAAI_COMPUTE_PROFILE=configs/compute_profile.example.yaml
+#   python -c "from banglaai_core.config import load_project_config; print(load_project_config()['compute'])"
+
+profile_name: production_8x_a100
+description: >-
+  Example 8× A100-80GB node pool for full CPT/SFT runs. Replace with your cluster
+  provisioning sheet before launching production jobs.
+
+compute:
+  gpu_type: A100-80GB
+  gpu_count: 8
+  gpu_memory_gb_each: 80
+  interconnect: NVLink
+  host_ram_gb: 512
+  network_gbps: 100
+
+storage:
+  iops_estimate: 50000
+
+parallelism_hints:
+  tensor_parallel: 2
+  pipeline_parallel: 1
+  data_parallel: 4

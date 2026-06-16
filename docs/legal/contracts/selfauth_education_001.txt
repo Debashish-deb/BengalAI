@@ -1,0 +1,14 @@
+# SAMPLE / SELF-AUTHORED — Build Phase Permission Record
+
+**Source ID:** source_selfauth_education_001  
+**Status:** SAMPLE permission file for build-phase registry audit only.  
+**Author:** BanglaAI Project (self-authored content)  
+**License:** CC BY 4.0  
+**Training use:** Approved for pilot CPT corpus in development environments.
+
+This document certifies that all text files prefixed with `source_selfauth_education_001_`
+under `data/raw/` were written by the BanglaAI project team for internal build validation.
+Replace with executed contracts before commercial production training.
+
+Signed: BanglaAI Data Steward (build phase)  
+Date: 2026-06-16

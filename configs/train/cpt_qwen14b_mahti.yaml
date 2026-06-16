@@ -1,0 +1,32 @@
+# Mahti gpumedium CPT profile — 4× A100 on one exclusive node.
+backend: huggingface
+run_type: cpt
+version: v001-mahti
+base_model: Qwen/Qwen3-14B-Base
+base_model_hash: FILL_ME
+
+dataset_manifest: /scratch/project_2003009/debdebas/train_model/banglaai/manifests/bangla_cpt_v001.jsonl
+output_dir: /scratch/project_2003009/debdebas/train_model/banglaai/checkpoints/banglaai-cpt-14b-v001
+
+hyperparameters:
+  learning_rate: 1.0e-5
+  warmup_ratio: 0.02
+  max_steps: 50000
+  batch_size_per_gpu: 4
+  gradient_accumulation_steps: 4
+  max_seq_length: 4096
+  seed: 42
+
+parallelism:
+  tensor_parallel: 2
+  pipeline_parallel: 1
+  data_parallel: 2
+
+checkpoint:
+  every_n_steps: 1000
+  eval_at_steps: [5000, 10000, 25000, 50000]
+  keep_last_n: 3
+
+monitoring:
+  track_english_perplexity: true
+  wandb_project: banglaai-cpt-mahti

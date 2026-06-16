@@ -1,0 +1,32 @@
+# Mahti gpumedium pilot CPT — ~2h smoke on 4× A100 40GB (single-process Trainer).
+backend: huggingface
+run_type: cpt
+version: pilot-mahti
+base_model: Qwen/Qwen3-14B-Base
+base_model_hash: FILL_ME
+
+dataset_manifest: /scratch/project_2003009/debdebas/train_model/banglaai/manifests/bangla_cpt_v001.jsonl
+output_dir: /scratch/project_2003009/debdebas/train_model/banglaai/checkpoints/banglaai-cpt-14b-pilot
+
+hyperparameters:
+  learning_rate: 1.0e-5
+  warmup_ratio: 0.02
+  max_steps: 1000
+  batch_size_per_gpu: 1
+  gradient_accumulation_steps: 8
+  max_seq_length: 2048
+  seed: 42
+
+parallelism:
+  tensor_parallel: 2
+  pipeline_parallel: 1
+  data_parallel: 2
+
+checkpoint:
+  every_n_steps: 500
+  eval_at_steps: [500, 1000]
+  keep_last_n: 2
+
+monitoring:
+  track_english_perplexity: false
+  wandb_project: banglaai-cpt-pilot-mahti

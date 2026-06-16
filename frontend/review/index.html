@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BanglaAI Human Review</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>BanglaAI Human Review</h1>
+      <p class="subtitle">Evaluate tasks flagged <code>needs_human_review</code> (Page 36 rubric 1–5)</p>
+    </header>
+
+    <section class="toolbar">
+      <label>
+        Eval report JSON
+        <input id="report-file" type="file" accept="application/json,.json" />
+      </label>
+      <label>
+        Or load from API
+        <select id="report-select">
+          <option value="">— select report —</option>
+        </select>
+      </label>
+      <label>
+        Reviewer
+        <input id="reviewer" type="text" placeholder="your name" />
+      </label>
+      <button id="export-btn" type="button" disabled>Export JSONL</button>
+      <button id="save-btn" type="button" disabled>Save to server</button>
+    </section>
+
+    <section id="meta" class="meta hidden"></section>
+    <section id="queue" class="queue"></section>
+    <p id="empty" class="empty">Load an eval report to begin reviewing.</p>
+  </div>
+  <script src="review.js"></script>
+</body>
+</html>

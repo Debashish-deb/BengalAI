@@ -1,0 +1,2 @@
+{"task_id": "news_001", "category": "news_style", "prompt": "আবহাওয়া সংক্রান্ত সংক্ষিপ্ত সংবাদ স্ক্রিপ্ট লেখো।", "expected": null, "scoring": "human_review_flag", "response_mode": "news_anchor"}
+{"task_id": "news_002", "category": "news_style", "prompt": "শিক্ষা মন্ত্রণালয়ের নতুন ঘোষণার headline লেখো।", "expected": null, "scoring": "human_review_flag", "response_mode": "news_anchor"}

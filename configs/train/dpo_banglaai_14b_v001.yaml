@@ -1,0 +1,16 @@
+backend: huggingface
+run_type: dpo
+version: v001
+base_checkpoint: checkpoints/banglaai-sft-14b-v001/best
+dataset_manifest: data/manifests/bangla_pref_v001.jsonl
+output_dir: checkpoints/banglaai-dpo-14b-v001
+
+hyperparameters:
+  beta: 0.2
+  learning_rate: 5.0e-7
+  epochs: 1
+  batch_size_per_gpu: 2
+  max_seq_length: 4096
+  seed: 42
+
+min_preference_pairs: 20000

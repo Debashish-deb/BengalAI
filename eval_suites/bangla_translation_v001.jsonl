@@ -1,0 +1,2 @@
+{"task_id": "trans_001", "category": "translation", "prompt": "Translate to Bangla: The capital of Bangladesh is Dhaka.", "expected": "বাংলাদেশের রাজধানী ঢাকা।", "scoring": "human_review_flag"}
+{"task_id": "trans_002", "category": "translation", "prompt": "Translate to English: আমি বাংলায় কথা বলি।", "expected": "I speak in Bangla.", "scoring": "human_review_flag"}

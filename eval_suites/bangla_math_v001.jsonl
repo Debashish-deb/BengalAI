@@ -1,0 +1,2 @@
+{"task_id": "math_001", "category": "math", "prompt": "৫ জন শিক্ষার্থীর প্রত্যেকে ৩টি করে pencil নিলে মোট কয়টি pencil?", "expected": "১৫", "scoring": "exact_match"}
+{"task_id": "math_002", "category": "math", "prompt": "১/২ + ১/৪ = ?", "expected": "৩/৪", "scoring": "exact_match"}

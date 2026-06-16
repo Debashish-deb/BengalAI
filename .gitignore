@@ -1,0 +1,50 @@
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+dist/
+build/
+
+# Data — keep structure, not large files
+data/raw/**
+data/staging/**
+data/curated/**
+data/rejected/**
+!data/**/.gitkeep
+!data/manifests/sources.csv
+
+# Checkpoints and reports
+checkpoints/
+eval/reports/
+
+# Secrets — never commit
+.env
+*.pem
+secrets/
+
+# IDE
+.idea/
+.vscode/
+
+# OS
+.DS_Store
+
+# Container images
+*.sif
+
+# Caches
+.cache/
+**/.cache/
+
+# Hugging Face / model caches
+hf_cache/
+.huggingface/
+
+# External vendored server (clone separately)
+external/droid-news-server/
+
+# Local experiment run metadata
+runs/

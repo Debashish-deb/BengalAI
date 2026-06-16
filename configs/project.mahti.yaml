@@ -1,0 +1,48 @@
+# CSC Mahti compute/storage profile for BanglaAI (project_2003009).
+# Usage on Mahti:
+#   export BANGLAAI_COMPUTE_PROFILE=configs/project.mahti.yaml
+#   export BANGLAAI_ROOT=/scratch/project_2003009/debdebas/train_model/banglaai/code
+
+profile_name: mahti_gpumedium_4xa100_god
+description: >-
+  Mahti gpumedium: up to 6 nodes × 4× NVIDIA A100 40GB (NVLink within node).
+  Default job uses 1 exclusive node (4 GPUs, ~490 GB RAM, local NVMe scratch).
+  Training runs inside banglaai.sif — no conda/venv on scratch.
+
+cluster:
+  name: mahti
+  account: project_2003009
+  scratch_root: /scratch/project_2003009/debdebas/train_model/banglaai
+  login_host: mahti.csc.fi
+  default_partition: gpumedium
+  gpu_partition_fallback: gpusmall
+  singularity_image: /scratch/project_2003009/debdebas/train_model/banglaai/banglaai.sif
+  singularity_pytorch_csc: /appl/soft/ai/singularity/images/pytorch_2.2.1_csc_fix1.sif
+
+compute:
+  gpu_type: A100-40GB
+  gpu_count: 4
+  gpu_memory_gb_each: 40
+  interconnect: NVLink
+  host_ram_gb: 490
+  network_gbps: 100
+  cpus_per_gpu: 8
+
+storage:
+  raw_data_root: /scratch/project_2003009/debdebas/train_model/banglaai/data/raw
+  curated_data_root: /scratch/project_2003009/debdebas/train_model/banglaai/data/curated
+  checkpoints_root: /scratch/project_2003009/debdebas/train_model/banglaai/checkpoints
+  staging_root: /scratch/project_2003009/debdebas/train_model/banglaai/data/staging
+  rejected_root: /scratch/project_2003009/debdebas/train_model/banglaai/data/rejected
+  manifests_root: /scratch/project_2003009/debdebas/train_model/banglaai/manifests
+  audits_root: /scratch/project_2003009/debdebas/train_model/banglaai/data/audits
+  iops_estimate: 50000
+
+parallelism_hints:
+  tensor_parallel: 2
+  pipeline_parallel: 1
+  data_parallel: 2
+
+training:
+  mixed_precision: bf16
+  checkpoint_every_steps: 1000

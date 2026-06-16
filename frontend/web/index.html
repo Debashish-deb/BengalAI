@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BanglaAI Chat</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <header>
+      <h1>BanglaAI</h1>
+      <p class="subtitle">বাংলা-প্রথম AI সহায়ক</p>
+    </header>
+
+    <section id="mock-banner" class="mock-banner hidden" role="status">
+      <strong>মক মোড</strong> — বাস্তব মডেল চালু নেই। উত্তরগুলো টেমপ্লেট-ভিত্তিক।
+      <span id="mock-hints"></span>
+    </section>
+
+    <section class="controls">
+      <label>
+        Model
+        <select id="model">
+          <option value="banglaai-chat-latest">banglaai-chat-latest</option>
+          <option value="banglaai-tutor">banglaai-tutor</option>
+          <option value="banglaai-news-script">banglaai-news-script</option>
+          <option value="banglaai-chat-safe">banglaai-chat-safe</option>
+        </select>
+      </label>
+      <label>
+        Mode
+        <select id="mode">
+          <option value="simple_bangla">Simple Bangla</option>
+          <option value="tutor">Tutor</option>
+          <option value="news_anchor">News script</option>
+        </select>
+      </label>
+    </section>
+
+    <main id="chat" class="chat"></main>
+
+    <form id="form" class="composer">
+      <textarea id="input" rows="3" placeholder="বাংলায় আপনার প্রশ্ন লিখুন..."></textarea>
+      <button type="submit">পাঠান</button>
+    </form>
+
+    <footer>
+      <button id="feedback-up" type="button">👍</button>
+      <button id="feedback-down" type="button">👎</button>
+      <span id="status"></span>
+    </footer>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

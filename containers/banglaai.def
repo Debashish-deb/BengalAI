@@ -1,0 +1,57 @@
+Bootstrap: docker
+From: pytorch/pytorch:2.2.0-cuda12.1-cudnn8-devel
+
+%labels
+    Author BanglaAI Team
+    Version 0.2.0
+    Base pytorch/pytorch:2.2.0-cuda12.1-cudnn8-devel
+    Target CSC Mahti gpumedium
+
+%environment
+    export LANG=C.UTF-8
+    export LC_ALL=C.UTF-8
+    export BANGLAAI_ROOT=/scratch/project_2003009/debdebas/train_model/banglaai/code
+    export PYTHONPATH="${BANGLAAI_ROOT}/src:${PYTHONPATH:-}"
+    export HF_HOME=/scratch/project_2003009/debdebas/train_model/banglaai/.cache/huggingface
+    export TRANSFORMERS_CACHE="${HF_HOME}"
+    export TORCH_HOME=/scratch/project_2003009/debdebas/train_model/banglaai/.cache/torch
+    export WANDB_DIR=/scratch/project_2003009/debdebas/train_model/banglaai/logs/wandb
+
+%post
+    set -eux
+    export DEBIAN_FRONTEND=noninteractive
+    apt-get update
+    apt-get install -y --no-install-recommends git ca-certificates
+    rm -rf /var/lib/apt/lists/*
+    python -m pip install --no-cache-dir -U pip wheel setuptools
+    # Pin HF stack to torch 2.2.x (CSC Mahti pytorch_2.2.1 / Docker 2.2.0-cuda12.1).
+    # transformers>=4.46 and peft>=0.13 require PyTorch>=2.4; upgrading torch in %post
+    # risks CUDA wheel mismatch — keep base image torch and cap dependency versions instead.
+    python -m pip install --no-cache-dir \
+        "numpy>=1.24,<2.0" \
+        "pyyaml>=6.0" \
+        "httpx>=0.27" \
+        "fastapi>=0.115" \
+        "uvicorn[standard]>=0.32" \
+        "transformers>=4.40.0,<4.46.0" \
+        "peft>=0.10.0,<0.13.0" \
+        "trl>=0.8.0,<0.11.0" \
+        "accelerate>=0.30,<0.35" \
+        "datasets>=2.19,<3.1" \
+        "sentencepiece>=0.2" \
+        "safetensors>=0.4" \
+        pytest
+
+%runscript
+    exec "$@"
+
+%help
+    BanglaAI training container for CSC Mahti (Apptainer/Singularity).
+
+    Build on Mahti login node:
+      bash scripts/mahti/build_singularity.sh
+
+    Run training:
+      singularity exec --nv -B /scratch/project_2003009:/scratch/project_2003009 \
+        /scratch/project_2003009/debdebas/train_model/banglaai/banglaai.sif \
+        python train/train_cpt.py --config configs/train/cpt_qwen14b_mahti.yaml --dry-run

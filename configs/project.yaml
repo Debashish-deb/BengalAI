@@ -1,0 +1,69 @@
+# BanglaAI canonical project configuration.
+# Never hardcode GPU count, paths, or model IDs inside scripts — read from here.
+#
+# pilot_profile: single-node dev/pilot CPT target (1× A100-80GB or H100-80GB).
+# Override for production via BANGLAAI_COMPUTE_PROFILE=configs/compute_profile.example.yaml
+
+project_name: BanglaAI
+timezone: Europe/Helsinki
+primary_language: bn
+secondary_language: en
+
+# Phase A: open-source pilot corpora only (see docs/DATA_STRATEGY.md)
+data_strategy: opensource_first
+voice_pipeline: deferred
+
+base_model_candidates:
+  - Qwen/Qwen3-14B-Base
+  - Qwen/Qwen3-32B-Base
+  - mistralai/Ministral-14B-Base
+
+compute:
+  pilot_profile: single_node_a100_80gb
+  gpu_type: A100-80GB
+  gpu_count: 1
+  gpu_memory_gb_each: 80
+  interconnect: PCIe
+  host_ram_gb: 128
+  network_gbps: 10
+
+storage:
+  raw_data_root: data/raw
+  curated_data_root: data/curated
+  checkpoints_root: checkpoints
+  staging_root: data/staging
+  rejected_root: data/rejected
+  manifests_root: data/manifests
+  audits_root: data/audits
+  iops_estimate: 10000
+
+training:
+  default_seed: 42
+  checkpoint_every_steps: 1000
+  mixed_precision: bf16
+
+serving:
+  host: "0.0.0.0"
+  port: 8080
+  default_model_alias: banglaai-chat-latest
+  # Inference backend priority (first match wins):
+  #   1. BANGLAAI_VLLM_URL          → vLLM OpenAI-compatible server
+  #   2. BANGLAAI_OPENAI_API_BASE   → any OpenAI-compatible API (+ API key)
+  #   3. BANGLAAI_HF_MODEL          → local HuggingFace model (needs pip install -e '.[train]')
+  #   4. mock fallback              → template Bengali replies (no GPU)
+  inference:
+    hf_model: null  # e.g. Qwen/Qwen2.5-1.5B-Instruct (fits ~11GB GPU)
+    hf_device: null  # cuda | cpu | auto (default: cuda if available)
+    openai_model: null  # model id when using BANGLAAI_OPENAI_API_BASE
+
+model_aliases:
+  banglaai-chat-latest: checkpoints/banglaai-chat-14b-v001/best
+  banglaai-chat-safe: checkpoints/banglaai-dpo-14b-v001/best
+  banglaai-news-script: checkpoints/banglaai-sft-14b-v001/best
+  banglaai-tutor: checkpoints/banglaai-sft-14b-v001/best
+
+release_gates:
+  mvp_0: BanglaAI-Eval
+  mvp_1: BanglaAI-Chat-14B
+  r2: BanglaAI-Chat-32B
+  r3: BanglaAI-Base-7B

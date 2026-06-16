@@ -1,0 +1,17 @@
+_suite_template: &suite_defaults
+  version: v001
+  output_dir: eval/reports
+  inference:
+    endpoint: http://localhost:8080/v1
+    model: banglaai-chat-latest
+    temperature: 0.0
+    max_tokens: 700
+    timeout_seconds: 120
+  scoring:
+    methods:
+      - exact_match
+      - llm_judge
+      - human_review_flag
+    regression_baseline: null
+  thresholds:
+    min_pass_rate: 0.0

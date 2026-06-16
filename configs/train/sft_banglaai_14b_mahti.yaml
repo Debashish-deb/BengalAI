@@ -1,0 +1,20 @@
+# Mahti gpumedium SFT profile — 4× A100 on one exclusive node.
+backend: huggingface
+run_type: sft
+version: v001-mahti
+base_checkpoint: /scratch/project_2003009/debdebas/train_model/banglaai/checkpoints/banglaai-cpt-14b-v001/best
+dataset_manifest: /scratch/project_2003009/debdebas/train_model/banglaai/manifests/bangla_sft_v001.jsonl
+output_dir: /scratch/project_2003009/debdebas/train_model/banglaai/checkpoints/banglaai-sft-14b-v001
+
+hyperparameters:
+  method: lora
+  lora_rank: 64
+  lora_alpha: 128
+  learning_rate: 2.0e-4
+  epochs: 3
+  batch_size_per_gpu: 2
+  max_seq_length: 4096
+  seed: 42
+  early_stopping_patience: 1
+
+chat_template: qwen3

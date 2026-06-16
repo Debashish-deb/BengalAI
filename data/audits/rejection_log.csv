@@ -1,0 +1,13 @@
+timestamp,source_id,raw_path,reason
+2026-06-16T11:51:17.004402+00:00,source_example_education_001,/tmp/pytest-of-debdeba/pytest-2/test_ingest_sample_raw_directo0/raw/source_example_education_001_demo.txt,low_alpha_ratio
+bnai_doc_00000000,source_example_education_001,/tmp/pytest-of-debdeba/pytest-2/test_ingest_sample_raw_directo0/raw/source_example_education_001_demo.txt,low_alpha_ratio,e484b9d4527b5dc471c3f58c6bd1512202e2c33cde7a0a80b94c332a8d5ae088
+2026-06-16T12:16:35.271632+00:00,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition
+bnai_doc_00000039,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition,b2c109080ca7167d25820032afd17fa1a2edc7629a939e6dd3c93a5f6a57c1db
+2026-06-16T12:17:36.348384+00:00,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition
+bnai_doc_00000039,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition,b2c109080ca7167d25820032afd17fa1a2edc7629a939e6dd3c93a5f6a57c1db
+2026-06-16T12:21:54.595198+00:00,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition
+bnai_doc_00000039,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition,b2c109080ca7167d25820032afd17fa1a2edc7629a939e6dd3c93a5f6a57c1db
+2026-06-16T12:23:44.299028+00:00,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition
+bnai_doc_00000039,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition,b2c109080ca7167d25820032afd17fa1a2edc7629a939e6dd3c93a5f6a57c1db
+2026-06-16T16:12:44.223295+00:00,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition
+bnai_doc_00000039,wikipedia_bn_202311,/home/debdeba/Documents/peronsal/data/raw/wikipedia_bn_202311/doc_00000.txt,repetition,b2c109080ca7167d25820032afd17fa1a2edc7629a939e6dd3c93a5f6a57c1db

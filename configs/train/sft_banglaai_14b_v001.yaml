@@ -1,0 +1,19 @@
+backend: huggingface
+run_type: sft
+version: v001
+base_checkpoint: checkpoints/banglaai-cpt-14b-v001/best
+dataset_manifest: data/manifests/bangla_sft_v001.jsonl
+output_dir: checkpoints/banglaai-sft-14b-v001
+
+hyperparameters:
+  method: lora
+  lora_rank: 64
+  lora_alpha: 128
+  learning_rate: 2.0e-4
+  epochs: 3
+  batch_size_per_gpu: 2
+  max_seq_length: 4096
+  seed: 42
+  early_stopping_patience: 1
+
+chat_template: qwen3

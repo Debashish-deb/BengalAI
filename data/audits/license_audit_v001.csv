@@ -1,0 +1,12 @@
+source_id,source_name,license_class,license_status,risk_rating,evidence_status,allowed_training_use,recommended_tier,attribution_required,notes
+wikipedia_bn_202311,Wikimedia Wikipedia Bengali 20231101,CC BY-SA 3.0,approved,low,present,yes,curated,yes,HF config 20231101.bn; pilot subset only in build phase
+bengali_ai_sentiment,SentNoB Bengali sentiment corpus,CC BY 4.0,approved,low,present,yes,curated,yes,HF mirror of SentNoB; short-form sentences for register diversity
+bengali_ai_bn_books,BanglaBook literary corpus,CC BY 4.0,approved,medium,present,yes,curated,yes,Book-review literary text; run PII and quality filters before curated tier
+sangraha_bn,AI4Bharat Sangraha Bengali verified,CC BY 4.0,approved,low,present,yes,curated,yes,HF config verified split ben; dedup before production curated tier
+indiccorp_bn,AI4Bharat IndicCorpV2 Bengali,IndicCorp Terms,conditional,medium,present,conditional,staging,review_required,Staging only; split ben_Beng; per-page license unknown
+c4_bn,AllenAI C4 Bengali,ODC-By / Common Crawl ToU,conditional,medium,present,conditional,staging,review_required,Staging only; per-page upstream licenses vary; CC-BY/PD filter before curated
+oscar_bn_2023,OSCAR-2301 Bengali unshuffled deduplicated,OSCAR License + Common Crawl ToU,conditional,high,present,conditional,staging,review_required,Gated on HF without token; staging only; filter CC-BY/CC0/PD before curated CPT
+fineweb_ccby_bn,FineWeb-2 CC-BY Bengali filter,CC BY subset,conditional,high,present,conditional,staging,yes,Only CC-BY tagged rows; dedicated filter job at production scale
+fineweb_edu_bn,FineWeb-Edu Bengali subset,CC BY subset,conditional,high,present,conditional,staging,yes,Educational web crawl; language-filter to bn; pilot subset in build phase
+cc100_bn,Meta CC100 Bengali,CC BY-SA 3.0,approved,low,present,yes,curated,yes,HF facebook/cc100 unavailable; bibliographic; use sangraha/c4 for pilot fetch
+banglallm_opencorpus,BanglaLLM cited open Bengali resources,Apache-2.0 code + upstream CC,conditional,medium,present,conditional,staging,review_required,Bibliographic reference only; download via individual upstream source rows

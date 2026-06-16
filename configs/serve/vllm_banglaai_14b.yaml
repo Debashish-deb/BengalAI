@@ -1,0 +1,26 @@
+# vLLM serving config — PLACEHOLDER
+engine: vllm
+version: v001
+model_path: checkpoints/banglaai-dpo-14b-v001/best
+model_alias: banglaai-chat-latest
+
+server:
+  host: "0.0.0.0"
+  port: 8080
+  openai_compatible: true
+
+vllm:
+  tensor_parallel_size: FILL_ME
+  max_model_len: 4096
+  dtype: bfloat16
+  gpu_memory_utilization: 0.90
+
+endpoints:
+  chat_completions: /v1/chat/completions
+  models: /v1/models
+  health: /healthz
+  metrics: /metrics
+
+notes: |
+  PLACEHOLDER — deploy with vLLM after model checkpoint is available.
+  See docs/serving.md for staging vs production deployment rules.

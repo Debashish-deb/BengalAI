@@ -1,0 +1,63 @@
+# BanglaAI voice / TTS integration config — complete droid knowledge pipeline.
+# See docs/VOICE_INTEGRATION.md
+
+voice_pipeline: active  # deferred | scaffold | active
+
+external:
+  repo_url: https://github.com/Debashish-deb/droid-news-server.git
+  local_path: external/droid-news-server
+  license_app: proprietary
+  license_training_pipeline: MIT
+
+engine:
+  mode: hybrid
+  default_language: bn-BD
+  fallback_language: en-US
+
+llm:
+  response_mode: news_script
+  model_alias: banglaai-news-script
+
+# Full prep pipeline flags (Python port of droid runtime behavior).
+pipeline:
+  apply_lexicon: true
+  apply_pronunciation_rules: true
+  apply_fluency_pauses: true
+  attach_phoneme_guide: true
+
+# Exported runtime assets from droid TTS training pipeline (MIT JSON).
+assets:
+  phoneme_guide: tools/tts_training/outputs/bangla_phoneme_guide.json
+  phonetic_lexicon: tools/tts_training/outputs/improved_bangla_phonetic_lexicon.json
+  phonetic_lexicon_reviewed: tools/tts_training/outputs/bangla_phonetic_lexicon.reviewed.v2.json
+  pronunciation_rules: tools/tts_training/outputs/bangla_pronunciation_rules.v2.json
+  fluency_rules: tools/tts_training/outputs/bangla_fluency_rules.v2.json
+  pause_profile: tools/tts_training/outputs/bangla_pause_profile.v2.json
+  chunking_policy: tools/tts_training/outputs/bangla_chunking_policy.v2.json
+
+# Glossary / acronym maps wired into normalizer + pronunciation engine.
+# Paths relative to external.local_path unless absolute.
+glossary:
+  bangla_acronyms: lib/core/tts/shared/bangla_acronyms.json
+  bangla_names: tools/tts_training/assets/tts/pronunciation/bangla_names.json
+  bangla_places: tools/tts_training/assets/tts/pronunciation/bangla_places.json
+  bangla_numbers: tools/tts_training/assets/tts/pronunciation/bangla_numbers.json
+  bangla_dates: tools/tts_training/assets/tts/pronunciation/bangla_dates.json
+  bangla_currency: tools/tts_training/assets/tts/pronunciation/bangla_currency.json
+  bangla_code_mixed: tools/tts_training/assets/tts/pronunciation/bangla_code_mixed.json
+  english_acronyms: tools/tts_training/assets/tts/pronunciation/english_acronyms.json
+  english_numbers: tools/tts_training/assets/tts/pronunciation/english_numbers.json
+  english_dates: tools/tts_training/assets/tts/pronunciation/english_dates.json
+
+training:
+  pipeline_script: tools/tts_training/scripts/run_bangla_tts_training_pipeline.py
+  sample_corpus: tools/tts_training/scripts/sample_articles.json
+  requirements: tools/tts_training/requirements.txt
+
+api:
+  enabled: true
+  host: "0.0.0.0"
+  port: 8080
+  endpoints:
+    prepare_text: /v1/voice/prepare
+    synthesize: /v1/voice/synthesize
