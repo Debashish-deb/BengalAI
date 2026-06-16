@@ -20,6 +20,7 @@ def main() -> None:
         dry_run=args.dry_run,
         seed=args.seed,
         output_dir=args.output_dir,
+        resume_from_checkpoint=args.resume_from_checkpoint,
     )
     print(f"SFT run {metadata.run_id} → status={metadata.status}")
 

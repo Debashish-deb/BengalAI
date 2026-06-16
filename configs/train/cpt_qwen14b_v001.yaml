@@ -8,22 +8,47 @@ dataset_manifest: data/manifests/bangla_cpt_v001.jsonl
 output_dir: checkpoints/banglaai-cpt-14b-v001
 
 hyperparameters:
-  learning_rate: 1.0e-5
-  warmup_ratio: 0.02
-  max_steps: 50000
-  batch_size_per_gpu: 4
+  method: lora
+  lora_rank: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  learning_rate: 2.0e-5
+  warmup_ratio: 0.03
+  lr_scheduler_type: cosine
+  optimizer: adamw_torch_fused
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  max_steps: 5000
+  batch_size_per_gpu: 1
   gradient_accumulation_steps: 8
-  max_seq_length: 4096
+  max_seq_length: 2048
+  precision: bf16
+  gradient_checkpointing: true
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  dataloader_num_workers: 0
+  tokenizer_num_proc: 1
+  logging_steps: 25
+  validation_split_ratio: 0.01
+  max_eval_documents: 512
+  load_best_model_at_end: true
+  min_document_chars: 80
+  normalize_cpt_text: true
+  deduplicate_exact_text: true
   seed: 42
 
+distributed:
+  strategy: ddp
+
 parallelism:
-  tensor_parallel: 2
+  tensor_parallel: 1
   pipeline_parallel: 1
-  data_parallel: auto
+  data_parallel: 1
 
 checkpoint:
-  every_n_steps: 1000
-  eval_at_steps: [5000, 10000, 25000, 50000]
+  every_n_steps: 250
+  eval_at_steps: [250, 1000, 2500, 5000]
   keep_last_n: 3
 
 monitoring:

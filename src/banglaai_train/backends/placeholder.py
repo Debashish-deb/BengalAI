@@ -43,6 +43,7 @@ class PlaceholderBackend(TrainingBackend):
         metadata: RunMetadata,
         seed: int | None = None,
         output_dir: Path | None = None,
+        resume_from_checkpoint: Path | None = None,
     ) -> RunMetadata:
         self.validate_config(run_type=run_type, config=config)
         raise SystemExit(

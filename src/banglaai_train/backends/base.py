@@ -27,5 +27,6 @@ class TrainingBackend(ABC):
         metadata: RunMetadata,
         seed: int | None = None,
         output_dir: Path | None = None,
+        resume_from_checkpoint: Path | None = None,
     ) -> RunMetadata:
         """Execute training (or raise if prerequisites are missing)."""

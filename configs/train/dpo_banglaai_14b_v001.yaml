@@ -6,11 +6,41 @@ dataset_manifest: data/manifests/bangla_pref_v001.jsonl
 output_dir: checkpoints/banglaai-dpo-14b-v001
 
 hyperparameters:
+  method: lora
+  lora_rank: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
   beta: 0.2
-  learning_rate: 5.0e-7
+  learning_rate: 1.0e-6
+  warmup_ratio: 0.03
+  lr_scheduler_type: cosine
+  optimizer: adamw_torch_fused
+  max_grad_norm: 1.0
   epochs: 1
-  batch_size_per_gpu: 2
-  max_seq_length: 4096
+  batch_size_per_gpu: 1
+  gradient_accumulation_steps: 8
+  max_seq_length: 2048
+  precision: bf16
+  gradient_checkpointing: true
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  dataloader_num_workers: 0
+  tokenizer_num_proc: 1
+  logging_steps: 25
   seed: 42
 
 min_preference_pairs: 20000
+
+distributed:
+  strategy: ddp
+
+parallelism:
+  tensor_parallel: 1
+  pipeline_parallel: 1
+  data_parallel: 1
+
+checkpoint:
+  every_n_steps: 100
+  eval_at_steps: [100, 300, 600]
+  keep_last_n: 2
