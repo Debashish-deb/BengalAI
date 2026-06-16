@@ -38,6 +38,12 @@ if [[ ! -f "${CODE_DIR}/${CPT_CONFIG}" ]]; then
   exit 1
 fi
 
+manifest_path="$(grep -E '^dataset_manifest:' "${CODE_DIR}/${CPT_CONFIG}" | awk '{print $2}')"
+if [[ -n "${manifest_path}" && ! -f "${manifest_path}" ]]; then
+  echo "ERROR: CPT manifest missing: ${manifest_path}" >&2
+  exit 1
+fi
+
 if [[ -z "${HF_TOKEN}" ]]; then
   echo "ERROR: HF_TOKEN (or HUGGING_FACE_HUB_TOKEN) is empty." >&2
   echo "  export HF_TOKEN=hf_xxxxxxxx && sbatch scripts/mahti/submit_cpt_fast.slurm" >&2

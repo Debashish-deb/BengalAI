@@ -75,6 +75,7 @@ class HuggingFaceBackend(TrainingBackend):
         metadata: RunMetadata,
         seed: int | None = None,
         output_dir: Path | None = None,
+        resume_from_checkpoint: Path | str | None = None,
     ) -> RunMetadata:
         summary = self.validate_config(run_type=run_type, config=config)
         _assert_train_gates(summary, run_type=run_type, config=config)
@@ -83,7 +84,12 @@ class HuggingFaceBackend(TrainingBackend):
         out.mkdir(parents=True, exist_ok=True)
 
         if run_type == "cpt":
-            metrics = _run_cpt(config=config, output_dir=out, seed=seed)
+            metrics = _run_cpt(
+                config=config,
+                output_dir=out,
+                seed=seed,
+                resume_from_checkpoint=resume_from_checkpoint,
+            )
             metadata.finish(status="completed", metrics={**summary, **metrics})
         elif run_type == "sft":
             raise RuntimeError(
@@ -204,16 +210,46 @@ def _parallelism_notes(config: dict[str, Any]) -> list[str]:
     if not parallelism:
         return notes
 
-    unused = [key for key in ("tensor_parallel", "pipeline_parallel", "data_parallel") if key in parallelism]
+    dp = int(parallelism.get("data_parallel", 1))
+    if dp > 1 and not _distributed_launch():
+        notes.append(
+            f"parallelism.data_parallel={dp} set; launch with torchrun --nproc_per_node={dp} for DDP"
+        )
+    unused = [
+        key
+        for key in ("tensor_parallel", "pipeline_parallel")
+        if key in parallelism and int(parallelism[key]) > 1
+    ]
     if unused:
         notes.append(
-            "parallelism.{keys} is documented for future distributed training; "
-            "current HuggingFace CPT uses single-process Trainer only".format(
+            "parallelism.{keys} is not implemented yet; CPT uses HF Trainer + torchrun DDP only".format(
                 keys=", ".join(unused)
             )
         )
-        warnings.warn(notes[0], stacklevel=3)
+        warnings.warn(notes[-1], stacklevel=3)
     return notes
+
+
+def _distributed_launch() -> bool:
+    world = os.environ.get("WORLD_SIZE")
+    if world is not None and int(world) > 1:
+        return True
+    return os.environ.get("LOCAL_RANK") is not None
+
+
+def _is_main_process() -> bool:
+    rank = os.environ.get("LOCAL_RANK", os.environ.get("RANK", "0"))
+    return int(rank) == 0
+
+
+def _find_latest_checkpoint(output_dir: Path) -> str | None:
+    if not output_dir.is_dir():
+        return None
+    checkpoints = sorted(
+        (p for p in output_dir.iterdir() if p.is_dir() and p.name.startswith("checkpoint-")),
+        key=lambda p: int(p.name.split("-", 1)[1]) if p.name.split("-", 1)[1].isdigit() else -1,
+    )
+    return str(checkpoints[-1]) if checkpoints else None
 
 
 def _validate_manifest_for_run_type(
@@ -307,7 +343,25 @@ def _build_cpt_dataset(*, manifest_path: Path, max_seq_length: int):
     return Dataset.from_dict({"text": texts}), skipped
 
 
-def _run_cpt(*, config: dict[str, Any], output_dir: Path, seed: int | None) -> dict[str, Any]:
+def _emergency_save(trainer: Any, output_dir: Path, *, tag: str = "failed") -> None:
+    if not _is_main_process():
+        return
+    emergency_dir = output_dir / f"checkpoint-{tag}"
+    emergency_dir.mkdir(parents=True, exist_ok=True)
+    trainer.save_model(str(emergency_dir))
+    if getattr(trainer, "processing_class", None) is not None:
+        trainer.processing_class.save_pretrained(str(emergency_dir))
+    elif getattr(trainer, "tokenizer", None) is not None:
+        trainer.tokenizer.save_pretrained(str(emergency_dir))
+
+
+def _run_cpt(
+    *,
+    config: dict[str, Any],
+    output_dir: Path,
+    seed: int | None,
+    resume_from_checkpoint: Path | str | None = None,
+) -> dict[str, Any]:
     import torch
     from transformers import (
         AutoModelForCausalLM,
@@ -399,9 +453,25 @@ def _run_cpt(*, config: dict[str, Any], output_dir: Path, seed: int | None) -> d
         trainer_kwargs["tokenizer"] = tokenizer
     trainer = Trainer(**trainer_kwargs)
 
-    train_result = trainer.train()
-    trainer.save_model(str(output_dir))
-    tokenizer.save_pretrained(str(output_dir))
+    resume_path: str | None = None
+    if resume_from_checkpoint is not None:
+        resume_path = str(resolve_path(resume_from_checkpoint))
+    elif _find_latest_checkpoint(output_dir):
+        resume_path = _find_latest_checkpoint(output_dir)
+        if _is_main_process() and resume_path:
+            print(f"[cpt] Resuming from checkpoint: {resume_path}")
+
+    try:
+        train_result = trainer.train(resume_from_checkpoint=resume_path)
+    except Exception:
+        if _is_main_process():
+            print(f"[cpt] Training failed — saving emergency checkpoint to {output_dir / 'checkpoint-failed'}")
+        _emergency_save(trainer, output_dir, tag="failed")
+        raise
+
+    if _is_main_process():
+        trainer.save_model(str(output_dir))
+        tokenizer.save_pretrained(str(output_dir))
 
     return {
         "run_mode": "cpt",

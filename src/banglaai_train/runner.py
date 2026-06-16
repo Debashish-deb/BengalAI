@@ -25,6 +25,7 @@ def run_training(
     dry_run: bool = False,
     seed: int | None = None,
     output_dir: Path | None = None,
+    resume_from_checkpoint: Path | None = None,
 ) -> RunMetadata:
     config = load_config(config_path)
     manifest_hash = None
@@ -59,6 +60,7 @@ def run_training(
         metadata=metadata,
         seed=seed,
         output_dir=output_dir,
+        resume_from_checkpoint=resume_from_checkpoint,
     )
     write_run_report(metadata, resolve_path("runs"))
     return metadata
