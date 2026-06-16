@@ -1,4 +1,4 @@
-# Mahti gputest smoke — ~15 min on 4× A100 40GB (torchrun DDP). Validates Qwen3 load + train loop.
+# Mahti gputest smoke — short single-GPU validation for Qwen3 load + train loop.
 backend: huggingface
 run_type: cpt
 version: smoke-mahti
@@ -9,24 +9,47 @@ dataset_manifest: /scratch/project_2003009/debdebas/train_model/banglaai/manifes
 output_dir: /scratch/project_2003009/debdebas/train_model/banglaai/checkpoints/banglaai-cpt-14b-smoke
 
 hyperparameters:
-  learning_rate: 1.0e-5
-  warmup_ratio: 0.02
-  max_steps: 100
+  method: lora
+  lora_rank: 16
+  lora_alpha: 32
+  lora_dropout: 0.05
+  target_modules: [q_proj, k_proj, v_proj, o_proj, gate_proj, up_proj, down_proj]
+  learning_rate: 5.0e-5
+  warmup_ratio: 0.03
+  lr_scheduler_type: cosine
+  optimizer: adamw_torch_fused
+  weight_decay: 0.01
+  max_grad_norm: 1.0
+  max_steps: 20
   batch_size_per_gpu: 1
   gradient_accumulation_steps: 2
   max_seq_length: 1024
+  precision: bf16
   gradient_checkpointing: true
-  dataloader_num_workers: 4
+  gradient_checkpointing_kwargs:
+    use_reentrant: false
+  dataloader_num_workers: 0
+  tokenizer_num_proc: 1
+  logging_steps: 5
+  validation_split_ratio: 0.02
+  max_eval_documents: 64
+  load_best_model_at_end: true
+  min_document_chars: 40
+  normalize_cpt_text: true
+  deduplicate_exact_text: true
   seed: 42
+
+distributed:
+  strategy: ddp
 
 parallelism:
   tensor_parallel: 1
   pipeline_parallel: 1
-  data_parallel: 4
+  data_parallel: 1
 
 checkpoint:
-  every_n_steps: 50
-  eval_at_steps: [50, 100]
+  every_n_steps: 20
+  eval_at_steps: [10, 20]
   keep_last_n: 1
 
 monitoring:
