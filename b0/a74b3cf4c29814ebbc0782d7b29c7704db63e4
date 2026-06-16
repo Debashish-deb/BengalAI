@@ -1,0 +1,36 @@
+scripts/mahti/submit_cpt_fast.slurm
+  s_6e9711ed1a3800::t_e22f7a5264d4ab 7-9,14
+  s_6e9711ed1a3800::t_d57fd362f10759 29-32,34-40,58,75-78,81,83
+scripts/mahti/submit_cpt.slurm
+  s_6e9711ed1a3800::t_d57fd362f10759 32-35,37-43,63
+  s_6e9711ed1a3800::t_8b368ee4c6b1b8 7-9,14-15,90-93,96,98
+configs/train/cpt_qwen14b_mahti.yaml
+  s_6e9711ed1a3800::t_2970815b898c3c 34-39
+  s_6e9711ed1a3800::t_8b368ee4c6b1b8 1,12-33,42-44,46,48,51-52
+configs/train/dpo_banglaai_14b_mahti.yaml
+  s_6e9711ed1a3800::t_791514f6a6b7d5 1,10-14,16-20,22-31,35-47
+configs/train/cpt_smoke_mahti.yaml
+  s_6e9711ed1a3800::t_e22f7a5264d4ab 1,12-23,27,29-33,42-44,48,51-52
+  s_6e9711ed1a3800::t_2970815b898c3c 34-39
+configs/train/cpt_pilot_mahti.yaml
+  s_6e9711ed1a3800::t_2970815b898c3c 34-39
+  s_6e9711ed1a3800::t_8b368ee4c6b1b8 1,12-22,24,27,29-33,42-44,48,51-52
+configs/train/sft_banglaai_14b_mahti.yaml
+  s_6e9711ed1a3800::t_791514f6a6b7d5 1,11-20,22-31,36-48
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.5.8",
+  "base_commit_sha": "b0a74b3cf4c29814ebbc0782d7b29c7704db63e4",
+  "prompts": {},
+  "sessions": {
+    "s_6e9711ed1a3800": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "019ed172-a18e-7c93-ad65-fd4bb670976d",
+        "model": "gpt-5.4"
+      },
+      "human_author": "debashishdeb1 <debashish.deb101@outlook.com>"
+    }
+  }
+}
